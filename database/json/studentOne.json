@@ -1,0 +1,59 @@
+[
+    {
+        "name" : "muqaddar",
+        "age" : 30
+    },
+    {
+        "name" : "zarr",
+        "age" : 20
+
+    },
+    {
+        "name" : "adan",
+        "age" : 25
+    },
+    {
+        "name" : "umar",
+        "age" : 26
+
+    },
+    {
+        "name" : "kashi",
+        "age" : 29
+
+    },
+    {
+        "name" : "qasim",
+        "age" : 20
+
+    }
+
+    $('#experienceDropdownToggle').click(function (e) {
+        e.stopPropagation();
+        $('#experienceOptions').toggleClass('hidden');
+      });
+
+      $(document).click(function () {
+        $('#experienceOptions').addClass('hidden');
+      });
+
+      $('#experienceOptions').click(function (e) {
+        e.stopPropagation();
+      });
+    });
+
+    $(document).ready(function () {
+        $('#intro-next').click(function () {
+          $('#intro-section').addClass('hidden');
+          $('#academic-section').removeClass('hidden');
+          if(){
+              alert('enter first name')
+          }
+          let personalInfo = {
+              firstName: $('#firstNameId').val,
+              
+          }
+          console.log('personal Info ===', personalInfo);
+        });
+  
+]

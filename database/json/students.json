@@ -1,0 +1,42 @@
+[
+    {
+        "name" : "Naveed",
+        "email" : "naveed@yahoo.com",
+        "age" : 30,
+        "city" : "fsd"
+    },
+    {
+        "name" : "zarrar",
+        "email" : "zarrar@yahoo.com",
+        "age" : 20,
+        "city" : "psc"
+
+    },
+    {
+        "name" : "bilal",
+        "email" : "bilal@yahoo.com",
+        "age" : 25,
+        "city" : "lhr"
+    },
+    {
+        "name" : "umair",
+        "email" : "umair@yahoo.com",
+        "age" : 26,
+        "city" : "fsd"
+
+    },
+    {
+        "name" : "kashif",
+        "email" : "kashif@yahoo.com",
+        "age" : 29,
+        "city" : "qta"
+
+    },
+    {
+        "name" : "fahad",
+        "email" : "fahad@yahoo.com",
+        "age" : 20,
+        "city" : "newyork"
+
+    }
+]

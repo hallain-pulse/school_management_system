@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::create('teacher_qualifications', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('teacher_id')->constrained('teachers_details')->onDelete('cascade');
+            $table->string('degrees');
+            $table->date('academic_from_dates')->nullable();
+            $table->date('academic_to_dates')->nullable();
+            $table->string('institutions');
+            $table->string('major_subjects')->nullable();
+            $table->string('grades')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('teacher_qualifications');
+    }
+};

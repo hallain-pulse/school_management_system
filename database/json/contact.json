@@ -1,0 +1,40 @@
+[
+    {
+        "phone_no" : "0634624782",
+        "address" : "street 2",
+        "city" : "fsd",
+        "student_id" : 1
+    },
+    {
+        "phone_no" : "06346635482",
+        "address" : "street ",
+        "city" : "fsd",
+        "student_id" : 2
+
+    },
+    {
+        "phone_no" : "063467724782",
+        "address" : "street 7",
+        "city" : "lhr",
+        "student_id" : 3
+    },
+    {
+        "phone_no" : "0634677433456",
+        "address" : "street 5",
+        "city" : "lhr",
+        "student_id" : 4
+
+    },
+    {
+        "phone_no" : "05547724782",
+        "address" : "street 8",
+        "city" : "newyork",
+        "student_id" : 5
+    },
+    {
+        "phone_no" : "0667724782",
+        "address" : "street 5",
+        "city" : "qta",
+        "student_id" : 6
+    }
+]
