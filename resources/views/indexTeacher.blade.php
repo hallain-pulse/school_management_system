@@ -113,14 +113,25 @@
                 @endif
             </td>
             
-            <td>
-                @if($teacher->subjects->isNotEmpty())
-                    {{ $teacher->subjects->pluck('classDetail.class')->implode(', ') }}
-                @else
-                    N/A
-                @endif
-            </td>
-            
+            {{-- <td>
+              @if($teacher->classDetail && $teacher->classDetail->schoolClass)
+                  {{ $teacher->classDetail->schoolClass->name }}
+              @else
+                  N/A
+              @endif
+          </td> --}} 
+          <td>
+            @if($teacher->allocatedClasses->isNotEmpty())
+                {{ $teacher->allocatedClasses->map(function($classDetail) {
+                    return $classDetail->schoolClass->name ?? 'Unnamed';
+                })->join(', ') }}
+            @else
+                N/A
+            @endif
+        </td>
+        
+        
+          
             <td>
                 @if($teacher->subjects->isNotEmpty())
                     {{ $teacher->subjects->pluck('department.department')->implode(', ') }}
@@ -177,6 +188,10 @@
                             Dismiss
                         </button>
                     </form>
+                    <a href="{{ route('admin.teacher.attendance.summary', $teacher->id) }}"
+                      class="bg-purple-500 hover:bg-purple-600 text-white px-3 py-1 text-xs rounded shadow">
+                      Attendance
+                   </a>
                 </td>
                 
               </td>

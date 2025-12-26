@@ -51,7 +51,7 @@ class StudentAdmissionController extends Controller
     $search = $request->query('search');
 
     $students = StudentAdmission::query()
-        ->with('classDetail')
+    ->with('classDetail.schoolClass')
         ->select('id', 'student_firstName', 'student_lastName', 'class_id', 'status', 'created_at')
         ->when($status, fn($q, $status) => $q->where('status', $status))
         ->when($search, fn($q, $search) =>

@@ -34,7 +34,7 @@
   </div>
 
             <!-- HIDDEN INPUTS for IMPLODE/EXPLODE -->
-            <input type="hidden" id="skillsHidden" name="skills[]">
+            {{-- <input type="hidden" id="skillsHidden" name="skills[]"> --}}
             <input type="hidden" id="academicHidden" name="academic">
             <input type="hidden" id="experienceHidden" name="experience">
             
@@ -154,32 +154,81 @@
           </div>
       </div>
 
-      <!-- Skills Section -->
-      
-        <div id="skills-section" class="hidden" >
-            <h2 class="text-2xl font-bold text-blue-700 text-center mb-4">Skills</h2>
-            
-            <!-- Input + Button -->
-            <div id="skills-field">
-                <div class="flex gap-2">
-                    <input id="skillInput" name= "skills" type="text" placeholder="Enter skill"
-                        class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400" />
-                        <button type="button" id="addSkill" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">
-                     +
-                    </button>
+      {{-- <div id="skills-section">
+        <h2 class="text-2xl font-bold text-blue-700 text-center mb-4">Skills</h2>
+    
+        <!-- Input + Button -->
+        <div class="flex gap-2 mb-4">
+            <input id="skillInput" type="text" placeholder="Enter skill"
+                class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <button type="button" id="addSkill" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">
+                +
+            </button>
+        </div>
+    
+        <!-- Hidden input stores comma-separated string -->
+        <input type="hidden" id="skillsHidden" name="skills" value="{{ old('skills', $teacher->skills ?? '') }}">
+    
+        <!-- Skills List -->
+        <div id="skillsList" class="mt-4 flex flex-wrap gap-2">
+            @php
+                $skillsArray = isset($teacher->skills) ? explode(',', $teacher->skills) : [];
+            @endphp
+            @foreach($skillsArray as $skill)
+                <div class="bg-gray-200 px-3 py-1 rounded flex items-center gap-2">
+                    <span>{{ $skill }}</span>
+                    <button type="button" class="remove-skill text-red-500 font-bold" data-skill="{{ $skill }}">×</button>
                 </div>
-        
-            <!-- Skills List -->
-                <div id="skillsList" class="mt-4 flex flex-wrap gap-2"></div>
+            @endforeach
+        </div>
 
         <div class="flex justify-between mt-6">
-            <button type="button" id="skills-back" class="bg-gray-500 text-white px-4 py-2 rounded">Back</button>
-            <button type="button" id="skills-next" class="bg-blue-600 text-white px-4 py-2 rounded">Next</button>
-          </div>
-        </div>
+          <button type="button" id="skills-back" class="bg-gray-500 text-white px-4 py-2 rounded">Back</button>
+          <button type="button" id="skills-next" class="bg-blue-600 text-white px-4 py-2 rounded">Next</button>
       </div>
-
-
+      
+    </div> --}}
+    
+    <div id="skills-section" class="hidden"> <!-- hidden by default if using multi-step -->
+      <h2 class="text-2xl font-bold text-blue-700 text-center mb-4">Skills</h2>
+  
+      <!-- Input + Button -->
+      <div class="flex gap-2 mb-4">
+          <input id="skillInput" type="text" placeholder="Enter skill"
+              class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          <button type="button" id="addSkill" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">
+              +
+          </button>
+      </div>
+  
+      <!-- Hidden input stores comma-separated string -->
+      <input type="hidden" id="skillsHidden" name="skills" value="{{ old('skills', implode(',', $teacher->skills ?? [])) }}">
+  
+      <!-- Skills List -->
+      <div id="skillsList" class="mt-4 flex flex-wrap gap-2">
+          @php
+              $skillsArray = isset($teacher->skills) ? (is_array($teacher->skills) ? $teacher->skills : explode(',', $teacher->skills)) : [];
+          @endphp
+          @foreach($skillsArray as $skill)
+              <div class="bg-gray-200 px-3 py-1 rounded flex items-center gap-2">
+                  <span>{{ $skill }}</span>
+                  <button type="button" class="remove-skill text-red-500 font-bold" data-skill="{{ $skill }}">×</button>
+              </div>
+          @endforeach
+      </div>
+  
+      <!-- Navigation Buttons -->
+      <div class="flex justify-between mt-6">
+          <button type="button" id="skills-back" class="bg-gray-300 hover:bg-gray-400 px-4 py-2 rounded-lg">
+              Back
+          </button>
+          <button type="button" id="skills-next" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">
+              Next
+          </button>
+      </div>
+  </div>
+  
+  
 
       <!-- ACADEMIC SECTION -->
 
@@ -357,35 +406,35 @@
                 $('#academic-section').removeClass('hidden');
             });
 
-            // // Add academic entry
-            // $('#add-academic').click(function () {
-            // const newEntry = $('.academic-entry').first().clone();
-            // newEntry.find('input').val('');
-            // $('#academic-fields').append(newEntry);
-            // });
+            // Add academic entry
+            $('#add-academic').click(function () {
+            const newEntry = $('.academic-entry').first().clone();
+            newEntry.find('input').val('');
+            $('#academic-fields').append(newEntry);
+            });
 
-            // // Remove academic entry
-            // $(document).on('click', '.remove-academic', function () {
-            // if ($('.academic-entry').length > 1) {
-            //     $(this).closest('.academic-entry').remove();
-            // }
-            // });
+            // Remove academic entry
+            $(document).on('click', '.remove-academic', function () {
+            if ($('.academic-entry').length > 1) {
+                $(this).closest('.academic-entry').remove();
+            }
+            });
 
-            // // ✅ Experience section starts here
+            // ✅ Experience section starts here
 
-            // // Add experience entry
-            // $('#add-experience').click(function () {
-            // const newEntry = $('.experience-entry').first().clone();
-            // newEntry.find('input').val('');
-            // $('#experience-fields').append(newEntry);
-            // });
+            // Add experience entry
+            $('#add-experience').click(function () {
+            const newEntry = $('.experience-entry').first().clone();
+            newEntry.find('input').val('');
+            $('#experience-fields').append(newEntry);
+            });
 
-            // // Remove experience entry
-            // $(document).on('click', '.remove-experience', function () {
-            // if ($('.experience-entry').length > 1) {
-            //     $(this).closest('.experience-entry').remove();
-            // }
-            // });
+            // Remove experience entry
+            $(document).on('click', '.remove-experience', function () {
+            if ($('.experience-entry').length > 1) {
+                $(this).closest('.experience-entry').remove();
+            }
+            });
         });
         $(document).ready(function () {
     $('#profileImage').change(function (e) {
@@ -650,122 +699,53 @@ $('#academic-next').click(function(){currentStep=4; updateProgress(currentStep);
 $('#experience-back').click(function(){currentStep=3; updateProgress(currentStep); showSection('#academic-section');});
 
 // ---------------- SKILLS ----------------
-let skills = [];
-function updateSkillsHidden(){ $('#skillsHidden').val(skills.join(',')); }
+// Initialize skills from hidden input
+let skills = $('#skillsHidden').val() ? $('#skillsHidden').val().split(',') : [];
 
-// $('#addSkill').click(function(){ (25 oct changed)
-//   e.preventDefault(); // 🔹 prevent page reload
-//     const val = $('#skillInput').val().trim();
-//     if(val && !skills.includes(val)){
-//         skills.push(val);
-//         renderSkills();
-//         $('#skillInput').val('');
-//     }
-// });
-$('#addSkill').click(function(e){
-  e.preventDefault(); // 🔹 prevent page reload
-  const val = $('#skillInput').val().trim();
-  if (!val) return;
-  if (!skills.includes(val)) {
-    skills.push(val);
-    renderSkills();
-    updateSkillsHidden();
-    $('#skillInput').val('');
-  }
-});
+function updateSkillsHidden() {
+    $('#skillsHidden').val(skills.join(','));
+}
 
-
-function renderSkills(){
+function renderSkills() {
     $('#skillsList').empty();
-    skills.forEach(skill=>{
-        $('#skillsList').append(`<div class="bg-gray-200 px-3 py-1 rounded flex items-center gap-2">
-            <span>${skill}</span>
-            <button type="button" class="remove-skill text-red-500 font-bold" data-skill="${skill}">×</button>
-        </div>`);
+    skills.forEach(skill => {
+        $('#skillsList').append(`
+            <div class="bg-gray-200 px-3 py-1 rounded flex items-center gap-2">
+                <span>${skill}</span>
+                <button type="button" class="remove-skill text-red-500 font-bold" data-skill="${skill}">×</button>
+            </div>
+        `);
     });
     updateSkillsHidden();
 }
 
+// Add skill
+$('#addSkill').click(function(e) {
+    e.preventDefault();
+    const val = $('#skillInput').val().trim();
+    if (!val) return;
+    if (!skills.includes(val)) {
+        skills.push(val);
+        renderSkills();
+        $('#skillInput').val('');
+    }
+});
 
-$(document).on('click','.remove-skill',function(e){
+// Remove skill
+$(document).on('click', '.remove-skill', function(e) {
     e.preventDefault();
     const val = $(this).data('skill');
-    skills = skills.filter(s=>s!==val);
+    skills = skills.filter(s => s !== val);
     renderSkills();
-    updateSkillsHidden(); 
 });
 
-// temporary for skill not store debug
-$('form').on('submit', function (e) {
-  console.log('Skills being sent:', $('#skillsHidden').val());
-});
+// Initial render on page load
+renderSkills();
 
-// ---------------- ACADEMIC ----------------
-function updateAcademicHidden(){
-    let rows = [];
-    $('.academic-entry').each(function(){
-        let degree = $(this).find('.degreeInput').val();
-        let from = $(this).find('.fromInput').val();
-        let to = $(this).find('.toInput').val();
-        let subjects = $(this).find('.subjectsInput').val();
-        let institution = $(this).find('.institutionInput').val();
-        let grade = $(this).find('.gradeInput').val();
-        if(degree || from || to || subjects || institution || grade){
-            rows.push([degree,from,to,subjects,institution,grade].join('|'));
-        }
+// ✅ Ensure skills are updated before form submit
+$('#teachers_form').submit(function(){
+        $('#skillsHidden').val(skills.join(','));
     });
-    $('#academicHidden').val(rows.join(';'));
-}
-
-$('#add-academic').click(function(){
-    let clone = $('.academic-entry').first().clone();
-    clone.find('input').val('');
-    $('#academic-fields').append(clone);
-});
-
-$(document).on('click','.remove-academic',function(){
-    if($('.academic-entry').length>1) $(this).closest('.academic-entry').remove();
-    updateAcademicHidden();
-});
-
-$(document).on('input','.academic-entry input',updateAcademicHidden);
-
-// ---------------- EXPERIENCE ----------------
-function updateExperienceHidden(){
-    let rows = [];
-    $('.experience-entry').each(function(){
-        let org = $(this).find('.orgInput').val();
-        let title = $(this).find('.titleInput').val();
-        let from = $(this).find('.expFromInput').val();
-        let to = $(this).find('.expToInput').val();
-        rows.push([org,title,from,to].join('|'));
-    });
-    $('#experienceHidden').val(rows.join(';'));
-}
-
-$('#add-experience').click(function(){
-    let clone = $('.experience-entry').first().clone();
-    clone.find('input').val('');
-    $('#experience-fields').append(clone);
-});
-
-$(document).on('click','.remove-experience',function(){
-    if($('.experience-entry').length>1) $(this).closest('.experience-entry').remove();
-    updateExperienceHidden();
-});
-$(document).on('input','.experience-entry input',updateExperienceHidden);
-
-
-// ---------------- FORM SUBMIT ----------------
-// $('#teachers_form').submit(function(){ (temprary 28 Oct)
-//     updateSkillsHidden();
-//     updateAcademicHidden();
-//     updateExperienceHidden();
-// });
-$('#teachers_form').on('submit', function(e){
-  updateSkillsHidden(); // 🔹 make sure skillsHidden is updated
-  console.log('🧩 Skills at submit:', $('#skillsHidden').val());
-});
 
 });
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 
 use App\Models\TeacherDetail;
@@ -39,7 +40,9 @@ class TeacherDetailController extends Controller
     $query = TeacherDetail::with([
         'subjects.classDetail',
         'subjects.department',
-        'qualifications.degree'
+        'qualifications.degree',
+        //'classDetail.schoolClass' change it like if fails 5 nov
+        'allocatedClasses.schoolClass'
     ]);
 
     if ($status) {
@@ -224,17 +227,44 @@ class TeacherDetailController extends Controller
      }
  
    // ✅ Create or find the teacher by user ID
+// $teacher = TeacherDetail::firstOrNew(['user_id' => $user->id]);
+
+// // ✅ Fill with validated fields
+// $teacher->fill($validated);
+
+// // Force skills to always be an array
+// $skillsInput = $request->input('skills');
+// if (is_string($skillsInput)) {
+//     $skillsInput = $skillsInput ? explode(',', $skillsInput) : [];
+// }
+// $teacher->skills = $skillsInput; // mutator handles imploding
+// $teacher->subjects_you_can_teach = $request->input('subjects_you_can_teach');
+
+// // ✅ Save the teacher
+// $teacher->save();
+
+// Create or find the teacher
 $teacher = TeacherDetail::firstOrNew(['user_id' => $user->id]);
 
-// ✅ Fill with validated fields
-$teacher->fill($validated);
+// Fill validated fields (except skills/subjects)
+$fillData = $validated;
+unset($fillData['skills'], $fillData['subjects_you_can_teach']);
+$teacher->fill($fillData);
 
-// ✅ Let mutators handle skills and subjects
-$teacher->skills = $request->input('skills');
-$teacher->subjects_you_can_teach = $request->input('subjects_you_can_teach');
+// Handle skills (string from hidden input)
+$skillsInput = $request->input('skills'); // e.g. "Math,Science"
+if (is_string($skillsInput)) {
+    $skillsInput = $skillsInput ? explode(',', $skillsInput) : [];
+}
+$teacher->skills = $skillsInput; // mutator handles imploding
 
-// ✅ Save the teacher
+// Handle subjects_you_can_teach (array from checkboxes)
+$teacher->subjects_you_can_teach = $request->input('subjects_you_can_teach', []);
+
+// Save teacher
 $teacher->save();
+
+
 
     
      // ✅ Save qualifications
@@ -540,4 +570,55 @@ $teacher->save();
         $teacher->save();
         return redirect()->back()->with('success', 'Teacher status updated successfully!');
     } 
+
+
+     // method/ function for CV format generation
+
+public function generateCV($id)
+{
+    // 1️⃣ Fetch the teacher with qualifications and experiences
+    $teacher = TeacherDetail::with(['qualifications.degree', 'experiences'])->findOrFail($id);
+
+    // 2️⃣ Load a Blade view for the CV and pass data
+    $pdf = Pdf::loadView('teachers.cv', compact('teacher'));
+
+    // 3️⃣ Optional: Set paper size, orientation
+    $pdf->setPaper('A4', 'portrait');
+
+    // 4️⃣ Download or stream PDF
+    return $pdf->download($teacher->first_name . '_' . $teacher->last_name . '_CV.pdf');
+}
+
+
+
+
+public function downloadCV($id)
+{
+    $teacher = TeacherDetail::find($id); // fetch teacher by ID
+
+    if (!$teacher) {
+        return back()->with('error', 'Teacher profile not found.');
+    }
+
+    // Load CV blade and pass teacher data
+    $pdf = Pdf::loadView('cv', compact('teacher'))->setPaper('a4');
+
+    // Final PDF download
+    return $pdf->download($teacher->first_name . '_CV.pdf');
+}
+
+public function downloadOwnCV()
+{
+    $teacher = auth()->user()->teacherDetail;
+
+    if (!$teacher) {
+        return back()->with('error', 'Teacher profile not found.');
+    }
+
+    $pdf = Pdf::loadView('cv', compact('teacher'))->setPaper('a4');
+
+    return $pdf->download($teacher->first_name . '_CV.pdf');
+}
+
+
 }

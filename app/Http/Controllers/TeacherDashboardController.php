@@ -7,9 +7,13 @@ use App\Models\StudentAdmission;
 use App\Models\Attendance;
 use App\Models\TeacherDetail;
 use App\Models\ClassDetailing;
+use App\Models\TeacherAttendance;
 
 class TeacherDashboardController extends Controller
+
 {
+
+// Work on github has started
 //     public function index() (-------23 Oct , after login new teacher, forms was not opening )
 //     {  
 //         $user = auth()->user();
@@ -68,6 +72,8 @@ public function index()
     $user = auth()->user();
     $teacher = \App\Models\TeacherDetail::where('user_id', $user->id)->first();
 
+    // Determine teacher status
+   
     // 🟡 Step 1: If teacher has not filled their profile yet
     if (!$teacher) {
         return view('teacher_dashboard', [
@@ -77,8 +83,11 @@ public function index()
             'students' => collect(),
             'attendanceSummary' => collect(),
             'showProfilePrompt' => true, // 🔸 this flag controls showing "fill your profile" message
+            'teacherStatus' => null,     // No status yet
         ]);
     }
+
+    $teacherStatus = $teacher->status; // 'accepted', 'under_review', 'rejected'
 
     // 🟢 Step 2: Once profile exists, load all related data normally
     $classes = $teacher->classes()->with(['schoolClass'])->get();
@@ -94,12 +103,19 @@ public function index()
         ->get()
         ->groupBy('student_id');
 
+        // 🔹 Fetch teacher attendance records
+    $attendances = TeacherAttendance::where('teacher_id', $teacher->id)
+    ->orderBy('attendance_date', 'desc')
+    ->get();
+
     return view('teacher_dashboard', compact(
         'teacher',
         'classes',
         'subjects',
         'students',
-        'attendanceSummary'
+        'attendanceSummary',
+        'attendances', // 🔹 pass this to blade
+        'teacherStatus' // 🔹  blade will know teacher's status
     ));
 }
     // 🔹 This method is used by your AJAX attendance form

@@ -16,7 +16,7 @@ class AttendanceController extends Controller
     public function markAttendance(Request $request)
     {
         $request->validate([
-            'class_id' => 'required|exists:classes_detailings,id',
+            'class_id' => 'required|exists:school_classes,id',
             'attendance' => 'required|array',
         ]);
 
@@ -85,19 +85,42 @@ class AttendanceController extends Controller
     // }
 
 
+    // public function summary($classId)
+    // {
+    //     $class = ClassDetailing::with('schoolClass')->findOrFail($classId);
+    //     $month = now()->month;
+    
+    //     $students = StudentAdmission::where('class_id', $schoolClassId)->get();
+    
+    //     $attendanceSummary = Attendance::where('class_id', $classId)
+    //         ->whereMonth('date', $month)
+    //         ->get()
+    //         ->groupBy('student_id');
+    
+    //     return view('teacher.partials.summary', compact('students', 'attendanceSummary', 'class'));
+    // }
     public function summary($classId)
-    {
-        $class = ClassDetailing::with('schoolClass')->findOrFail($classId);
-        $month = now()->month;
-    
-        $students = StudentAdmission::where('class_id', $classId)->get();
-    
-        $attendanceSummary = Attendance::where('class_id', $classId)
-            ->whereMonth('date', $month)
-            ->get()
-            ->groupBy('student_id');
-    
-        return view('teacher.partials.summary', compact('students', 'attendanceSummary', 'class'));
+{
+    $class = ClassDetailing::with('schoolClass')->findOrFail($classId);
+    $students = StudentAdmission::where('class_id', $classId)->get();
+
+    $summary = collect();
+
+    foreach ($students as $student) {
+        $records = Attendance::where('student_id', $student->id)->get();
+        $summary->push([
+            'student' => $student,
+            'total_absent' => $records->where('status', 'absent')->count(),
+            'total_late' => $records->where('status', 'late')->count(),
+            'fine' => $records->sum('fine_amount'),
+        ]);
     }
+
+    // ✅ Return only table rows partial
+    return view('summary', compact('summary'))->render();
+}
+
+
+
     
 }

@@ -32,7 +32,7 @@
                 <div><strong>Email:</strong> {{ $students->student_email ?? 'N/A' }}</div>
                 <div><strong>Date of Birth:</strong> {{ $students->student_dob ?? 'N/A' }}</div>
                 <div><strong>Gender:</strong> {{ $students->student_gender }}</div>
-                <div><strong>Class:</strong> {{ $students->classDetail->class ?? 'N/A' }} </div>
+                <div><strong>Class:</strong> {{ $students->classDetail->schoolClass->name ?? 'Not Assigned' }}</div>
                 <div><strong>Postal Address:</strong> {{ $students->student_postal_address }}</div>
                 <div><strong>Postal Code:</strong> {{ $students->student_postal_code }}</div>
                 <div><strong>Student District:</strong> {{ $students->student_district }}</div>

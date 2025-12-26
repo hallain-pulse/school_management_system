@@ -15,6 +15,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TeacherDashboardController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\TeacherAttendanceController;
 use Illuminate\Support\Facades\Route;
 
 //Route::resource('boys',BoyController::class); // for boys table and form
@@ -221,7 +222,82 @@ Route::get('/teacher/classes/{id}/students', [TeacherDashboardController::class,
 
     Route::middleware(['auth'])->group(function () {
         Route::get('/teacher/dashboard', [TeacherDashboardController::class, 'index'])->name('teacher.dashboard');
-        Route::get('/teacher/class/{id}/students', [TeacherDashboardController::class, 'getStudentsByClass'])->name('teacher.getStudentsByClass');
+       // Route::get('/teacher/class/{id}/students', [TeacherDashboardController::class, 'getStudentsByClass'])->name('teacher.getStudentsByClass');
     });
     
-    Route::get('/attendance/summary/{class_id}', [AttendanceController::class, 'summary'])->middleware('auth');;
+   // Route::get('/attendance/summary/{class_id}', [AttendanceController::class, 'summary'])->middleware('auth');;
+
+   Route::middleware(['auth'])->group(function () {
+
+    // 1️⃣ Mark teacher attendance (status + location)
+    Route::post('/teacher/attendance/mark', 
+        [TeacherAttendanceController::class, 'markAttendance']
+    )->name('teacher.attendance.mark');
+
+    // 2️⃣ Fetch attendance history
+    Route::get('/teacher/attendance/history', 
+        [TeacherAttendanceController::class, 'teacherView']
+    )->name('teacher.attendance.history');
+});
+
+
+
+Route::middleware(['auth'])->group(function () {
+
+    // Admin: View all teacher attendance
+    // Route::get('/admin/teacher-attendance', 
+    //     [TeacherAttendanceController::class, 'adminView']
+    // )->name('admin.teacher.attendance');
+
+    // 1️⃣ teacher attendance to admin
+    Route::get('/admin/teacher/{teacherId}/attendance-summary', 
+    [TeacherAttendanceController::class, 'monthlySummary']
+)->name('admin.teacher.attendance.summary');
+
+
+});
+
+// for CV format 
+
+Route::get('/teacher/{id}/cv', [TeacherDetailController::class, 'generateCV'])->name('teacher.cv');
+
+
+
+Route::get('/teacher/{id}/cv/download', [TeacherDetailController::class, 'downloadCV'])
+->name('teacher.cv.download')
+->middleware('auth');
+
+
+     Route::get('/dashboard/cv/download', [TeacherDetailController::class, 'downloadOwnCV'])
+    ->name('teacher.cv.download.own')
+    ->middleware('auth');
+
+    // Route::get('/teacher/cv/download', [TeacherDetailController::class, 'downloadCV'])
+    // ->middleware(['auth', 'check.teacher.status']);
+
+    Route::middleware(['auth', 'check.teacher.status'])->group(function() {
+        Route::get('/teacher/cv/download', [TeacherDetailController::class, 'downloadCV'])->name('teacher.cv.download');
+        Route::get('/teacher/edit', [TeacherDetailController::class, 'edit'])->name('teacher.edit');
+        Route::post('/teacher/update', [TeacherDetailController::class, 'update'])->name('teacher.update');
+        Route::get('/teacher/attendance', [AttendanceController::class, 'index'])->name('teacher.attendance');
+        Route::post('/teacher/attendance/mark', [AttendanceController::class, 'mark'])->name('teacher.attendance.mark');
+    });
+    
+    Route::get('/teacher/dashboard', [TeacherDashboardController::class, 'index'])
+    ->middleware(['auth', 'check.teacher.status'])
+    ->name('teacher.dashboard');
+
+    Route::middleware([
+        'auth',
+        'check.teacher.status',
+        'teacher.accepted'
+    ])->group(function () {
+    
+        Route::get('/teacher/classes', [TeacherClassController::class, 'index']);
+        Route::get('/teacher/subjects', [TeacherSubjectController::class, 'index']);
+        Route::post('/teacher/attendance', [AttendanceController::class, 'store']);
+        Route::get('/teacher/cv/download', [TeacherDetailController::class, 'downloadCV']);
+        Route::get('/teacher/profile/edit', [TeacherProfileController::class, 'edit']);
+    
+    });
+    

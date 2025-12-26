@@ -38,7 +38,7 @@ class ClassDetailing extends Model
     // }
     public function students()
 {
-    return $this->hasMany(StudentAdmission::class, 'class_id', 'id');
+    return $this->hasMany(StudentAdmission::class, 'class_id');
 }
 
 

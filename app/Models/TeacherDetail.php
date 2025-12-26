@@ -35,7 +35,7 @@ class TeacherDetail extends Model
     protected $casts = [
         'dob' => 'date',
         'available_from' => 'date',
-        
+
     'subjects_you_can_teach' => 'array',
     'degree_id' => 'array',
     'academic_from_dates' => 'array',
@@ -221,7 +221,20 @@ public function classes()
     return $this->hasMany(ClassDetailing::class, 'teacher_id');
 }
 
+public function classDetail()
+{
+    return $this->belongsTo(SchoolClass::class, 'class_id'); 
+    // or hasOne/hasMany depending on your DB
+}
+public function allocatedClasses()
+{
+    return $this->hasMany(ClassDetailing::class, 'teacher_id');
+}
 
+public function attendances()
+{
+    return $this->hasMany(TeacherAttendance::class, 'teacher_id');
+}
 
 }
 
